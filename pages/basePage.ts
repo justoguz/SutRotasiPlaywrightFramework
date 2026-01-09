@@ -43,4 +43,5 @@ export default class BasePage {
   async stabilize(): Promise<void> {
     await this.page.waitForLoadState("domcontentloaded");
   }
+  
 }
