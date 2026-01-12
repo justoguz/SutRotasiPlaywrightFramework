@@ -14,25 +14,31 @@ export default class BasePage {
       waitUntil: "domcontentloaded",
       timeout: this.defaultTimeout,
     });
+    await this.stabilize();
   }
 
   async waitForElement(locator: Locator): Promise<void> {
     await expect(locator).toBeVisible({ timeout: this.defaultTimeout });
   }
 
-  async clickElement(locator: Locator): Promise<void> {
+  async clickElement(locator: Locator, postClickDelayMs = 500): Promise<void> {
     await this.waitForElement(locator);
     await locator.click();
+    await this.page.waitForLoadState("domcontentloaded").catch(() => {});
+    await this.page.waitForTimeout(postClickDelayMs);
   }
 
   async typeText(
-    locator: Locator,
+    locator: Locator | string,
     text: string,
-    delay = 0
+    delay: number = 50
   ): Promise<void> {
-    await this.waitForElement(locator);
-    await locator.fill("");
-    await locator.type(text, { delay });
+    const element =
+      typeof locator === "string" ? this.page.locator(locator) : locator;
+
+    await this.waitForElement(element);
+    await element.fill("");
+    await element.type(text, { delay });
   }
 
   async pressKey(locator: Locator, key: string): Promise<void> {
@@ -43,5 +49,4 @@ export default class BasePage {
   async stabilize(): Promise<void> {
     await this.page.waitForLoadState("domcontentloaded");
   }
-  
 }

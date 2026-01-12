@@ -31,14 +31,14 @@ export default class LoginPage extends BasePage {
     await this.waitForElement(this.loginButton);
     await this.clickElement(this.loginButton);
 
-    await expect(this.usernameInput).toHaveCount(0, {
+    await expect(this.page).not.toHaveURL(/login/i, {
       timeout: this.defaultTimeout,
     });
 
     await this.stabilize();
   }
 
-    private static escape(text: string): string {
+  private static escape(text: string): string {
     return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 }
